@@ -5,48 +5,45 @@ import "../styles/Login.css";
 import AnimatedInput from "../components/Auth/AnimatedInput";
 import LoadingLink from "../components/Auth/LoadingLink";
 import FormFieldset from "../components/Common/FormFieldset";
-
+import { useNavigate } from "react-router-dom";
+import { tokenStore } from "../api/tokenStore";
 import useLoginForm from "../hooks/useLoginForm";
 import { notify } from "../utils/notify";
+import { API_BASE_URL } from "../api/config";
 
 const Login = () => {
-  const {
-    form,
-    loading,
-    errors,
-    shake,
-    handleChange,
-    handleSubmit,
-  } = useLoginForm(handleLogin);
-
+  const { form, loading, errors, shake, handleChange, handleSubmit } =
+    useLoginForm(handleLogin);
+  const navigate = useNavigate();
   // Login API handler
   async function handleLogin(formData) {
     try {
-      // Replace this with your actual backend API.
-      console.log("Login submitted:", formData);
+      const response = await fetch(API_BASE_URL + "/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          mobile: String(formData.mobile).replace(/\D/g, "").slice(-10),
+          password: formData.password,
+        }),
+      });
 
-      // Example:
-      // const response = await fetch("/api/auth/login.php", {
-      //   method: "POST",
-      //   headers: { "Content-Type": "application/json" },
-      //   credentials: "same-origin",
-      //   body: JSON.stringify(formData),
-      // });
-      //
-      // const data = await response.json();
-      //
-      // if (!response.ok) {
-      //   throw new Error(data.message || "Login failed.");
-      // }
+      const data = await response.json();
 
-      await new Promise((resolve) => setTimeout(resolve, 1000));
+      if (!response.ok) {
+        throw new Error(data.message || "Login failed.");
+      }
 
+      tokenStore.set(data.data.token);
       notify.success("Login successful!", "Welcome", 3000);
 
-    } catch (error) {
-      notify.error(
-        error.message || "Unable to login. Please try again."
+      navigate(
+        data.data.must_change_password ? "/change-password" : "/dashboard",
+        {
+          replace: true,
+        },
       );
+    } catch (error) {
+      notify.error(error.message || "Unable to login. Please try again.","Login Failed!");
     }
   }
 
@@ -62,7 +59,6 @@ const Login = () => {
         }}
       >
         <div className="login-gap">
-
           {/* Header */}
           <motion.div
             className="login-header"
@@ -90,7 +86,6 @@ const Login = () => {
           >
             <form onSubmit={handleSubmit} noValidate>
               <FormFieldset loading={loading}>
-
                 <AnimatedInput
                   label="Mobile Number"
                   name="mobile"
@@ -133,7 +128,6 @@ const Login = () => {
                     "Login"
                   )}
                 </motion.button>
-
               </FormFieldset>
             </form>
           </motion.div>
@@ -158,7 +152,6 @@ const Login = () => {
               </LoadingLink>
             </p>
           </motion.div>
-
         </div>
       </motion.div>
     </div>

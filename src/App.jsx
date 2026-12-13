@@ -1,37 +1,31 @@
-import { Routes, Route } from "react-router-dom";
+import { Navigate, Outlet, Route, Routes } from "react-router-dom";
 
-import Dashboard from "./pages/Dashboard";
 import Layout from "./components/Layouts/Layout";
-import { useState } from "react";
+import ProtectedRoute from "./components/Auth/ProtectedRoute";
+import Dashboard from "./pages/Dashboard";
 import Login from "./pages/Login";
 
-function Placeholder({ title }) {
+// Everything inside this wrapper needs a login and is drawn inside your Layout.
+function PrivateLayout() {
   return (
-    <div className="content-card">
-      <h3>{title}</h3>
-      <p>This page is under development.</p>
-    </div>
+    <ProtectedRoute>
+      <Layout>
+        <Outlet />
+      </Layout>
+    </ProtectedRoute>
   );
 }
 
 export default function App() {
-  const [authenticated, setAuthenticated] = useState(false);
-  if (!authenticated) {
-    return <Login setAuthenticated={setAuthenticated} />;
-  }
   return (
-    <Layout>
-      <Routes>
-        <Route path="/" element={<Dashboard />} />
-        <Route path="/workers" element={<Placeholder title="Workers" />} />
-        <Route
-          path="/entries"
-          element={<Placeholder title="Daily Entries" />}
-        />
-        <Route path="/payments" element={<Placeholder title="Payments" />} />
-        <Route path="/reports" element={<Placeholder title="Reports" />} />
-        <Route path="/settings" element={<Placeholder title="Settings" />} />
-      </Routes>
-    </Layout>
+    <Routes>
+      <Route path="/login" element={<Login />} />
+
+      <Route element={<PrivateLayout />}>
+        <Route path="/dashboard" element={<Dashboard />} />
+      </Route>
+
+      <Route path="*" element={<Navigate to="/dashboard" replace />} />
+    </Routes>
   );
 }

@@ -1,4 +1,13 @@
+import { useNavigate } from "react-router-dom";
+import { tokenStore } from "../api/tokenStore";
 export default function Dashboard() {
+  // inside the component:
+  const navigate = useNavigate();
+
+  function logout() {
+    tokenStore.clear();
+    navigate("/login", { replace: true });
+  }
   const stats = [
     {
       title: "Total Workers",
@@ -42,6 +51,7 @@ export default function Dashboard() {
           <i className="bi bi-plus-lg"></i>
           Add Entry
         </button>
+        <button onClick={logout}>Log out</button>
       </div>
 
       <div className="stats-grid">
